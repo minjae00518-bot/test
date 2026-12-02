@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+import numpy as np
 import altair as alt
 
 st.title("🌍 지구 온도 상승, 정말 이산화탄소 때문일까?")
@@ -36,6 +37,24 @@ st.altair_chart(chart_temp, use_container_width=True)
 
 # 그래프 3: 산점도 및 추세선
 corr_value = df_clean['CO2농도'].corr(df_clean['평균온도'])
+r2_value = corr_value ** 2  # 결정계수(R^2) 계산
+
+# 회귀식(추세선 방정식) 기울기와 y절편 계산
+slope, intercept = np.polyfit(df_clean['CO2농도'], df_clean['평균온도'], 1)
+
+# 상관계수 자동 해석 로직
+if corr_value >= 0.7:
+    corr_interp = "강한 양의 상관관계"
+elif corr_value >= 0.3:
+    corr_interp = "뚜렷한 양의 상관관계"
+elif corr_value > 0:
+    corr_interp = "약한 양의 상관관계"
+elif corr_value <= -0.7:
+    corr_interp = "강한 음의 상관관계"
+elif corr_value <= -0.3:
+    corr_interp = "뚜렷한 음의 상관관계"
+else:
+    corr_interp = "상관관계가 거의 없음"
 
 points = alt.Chart(df_clean).mark_circle(size=90, color='#6A4C93', opacity=0.85).encode(
     x=alt.X('CO2농도:Q', title='이산화탄소(CO2) 농도 (ppm)', scale=alt.Scale(zero=False)),
@@ -46,7 +65,10 @@ points = alt.Chart(df_clean).mark_circle(size=90, color='#6A4C93', opacity=0.85)
 trend_line = points.transform_regression('CO2농도', '평균온도').mark_line(color='#E63946', strokeDash=[6, 4], strokeWidth=2.5)
 
 chart2 = (points + trend_line).properties(
-    title=f'③ CO2 농도와 평균 온도의 상관관계 (상관계수 r = {corr_value:.2f})',
+    title=f'③ CO2 농도와 평균 온도의 상관관계 (상관계수 r={corr_value:.2f}, 결정계수 R²={r2_value:.2f})',
     height=320
 )
 st.altair_chart(chart2, use_container_width=True)
+
+# 선생님 요청 사항 반영: 상관관계 해석 및 회귀식 요약 박스
+st.success(f"**💡 상관관계 해석:** CO2 농도와 평균 온도 사이에는 **'{corr_interp}'**가 나타납니다. | **📈 추세선 방정식:** `평균온도 = {slope:.4f} × CO2농도 {intercept:+.4f}`")
