@@ -42,7 +42,11 @@ r2_value = corr_value ** 2  # 결정계수(R^2) 계산
 # 회귀식(추세선 방정식) 기울기와 y절편 계산
 slope, intercept = np.polyfit(df_clean['CO2농도'], df_clean['평균온도'], 1)
 
-# 상관계수 자동 해석 로직
+# MAE (평균절대오차) 자동 계산
+predicted_temp = slope * df_clean['CO2농도'] + intercept
+mae_value = np.mean(np.abs(df_clean['평균온도'] - predicted_temp))
+
+# 상관관계 자동 해석 로직
 if corr_value >= 0.7:
     corr_interp = "강한 양의 상관관계"
 elif corr_value >= 0.3:
@@ -70,5 +74,5 @@ chart2 = (points + trend_line).properties(
 )
 st.altair_chart(chart2, use_container_width=True)
 
-# 선생님 요청 사항 반영: 상관관계 해석 및 회귀식 요약 박스
-st.success(f"**💡 상관관계 해석:** CO2 농도와 평균 온도 사이에는 **'{corr_interp}'**가 나타납니다. | **📈 추세선 방정식:** `평균온도 = {slope:.4f} × CO2농도 {intercept:+.4f}`")
+# 선생님 요청 사항 반영: 상관관계 해석, 회귀식, 그리고 MAE 수치 요약 박스
+st.success(f"**💡 상관관계 해석:** CO2 농도와 평균 온도 사이에는 **'{corr_interp}'**가 나타납니다. | **📈 회귀식:** `평균온도 = {slope:.4f} × CO2농도 {intercept:+.4f}` | **🎯 오차(MAE):** `{mae_value:.2f}°C`")
